@@ -13,10 +13,26 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: background-color 0.8s ease;
+  /* 기본 별 모양 커서 (파스텔 노랑) */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffeaa7' stroke='%23ffffff' stroke-width='1.2' stroke-linejoin='round' d='M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z'/%3E%3C/svg%3E")
+      12 12,
+    default;
 }
 
-/* 포스터 전체 배경 (데스크탑 & 태블릿 공통 구성) */
+/* 바깥 배경 컬러 전환 (2번: 오로라 / 3번: 피치·노을) */
+body:has(#theme-2:checked) {
+  background-color: #0d1d33;
+}
+
+body:has(#theme-3:checked) {
+  background-color: #2b1322;
+}
+
+/* 포스터 전체 배경 (1번 기본: 보라·핑크) */
 .poster {
+  position: relative;
   width: 100%;
   max-width: 1280px;
   min-height: 100vh;
@@ -30,6 +46,42 @@ body {
   grid-template-areas:
     "header header"
     "artwork info";
+}
+
+/* 부드러운 그라데이션 교차용 배경 레이어 (2번 오로라 / 3번 피치·노을) */
+.poster::before,
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.8s ease;
+}
+
+.poster::before {
+  background: linear-gradient(160deg, #10203a 0%, #19456b 55%, #23747e 100%);
+}
+
+.poster::after {
+  background: linear-gradient(160deg, #2d1424 0%, #5c273e 55%, #8a3f4a 100%);
+}
+
+.poster:has(#theme-2:checked)::before {
+  opacity: 1;
+}
+
+.poster:has(#theme-3:checked)::after {
+  opacity: 1;
+}
+
+/* 배경 레이어 위에 모든 콘텐츠 배치 */
+.poster-header,
+.artwork-stage,
+.info-section {
+  position: relative;
+  z-index: 1;
 }
 
 /* 1. 타이틀 영역 */
@@ -48,21 +100,21 @@ body {
   font-weight: 500;
   letter-spacing: 0.04em;
   margin-bottom: 12px;
+  transition: color 0.8s ease;
 }
 
 .main-title {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   font-size: clamp(2.4rem, 4.5vw, 4.1rem);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.02em;
-  cursor: default;
 }
 
 .title-line {
   display: inline-block;
-  cursor: default;
   transition:
     transform 0.3s ease,
     color 0.3s ease;
@@ -85,7 +137,6 @@ body {
 /* 2. 몽환적 CSS 일러스트 영역 */
 .artwork-stage {
   grid-area: artwork;
-  position: relative;
   min-height: 380px;
   background: transparent;
   border: none;
@@ -93,7 +144,51 @@ body {
   overflow: hidden;
 }
 
-/* 초승달 (고정) */
+/* 숨겨진 라디오 버튼 스위치 3개 */
+.theme-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 큰 버섯 뒤에서 무드등처럼 켜지는 빛의 후광 (공통) */
+.mushroom-aura {
+  position: absolute;
+  bottom: calc(32% - 70px);
+  left: 48%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  transform: translateX(-50%) scale(0.72);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.aura-aurora {
+  background: radial-gradient(
+    circle,
+    rgba(168, 255, 224, 0.52) 0%,
+    rgba(130, 212, 255, 0.25) 42%,
+    rgba(130, 212, 255, 0) 70%
+  );
+}
+
+.aura-sunset {
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 153, 0.52) 0%,
+    rgba(255, 148, 128, 0.28) 42%,
+    rgba(255, 148, 128, 0) 70%
+  );
+}
+
+/* 초승달 */
 .moon {
   position: absolute;
   top: 26px;
@@ -102,6 +197,7 @@ body {
   height: 44px;
   border-radius: 50%;
   box-shadow: inset -11px -4px 0 0 #ffeaa7;
+  transition: box-shadow 0.8s ease;
 }
 
 /* 반짝이는 픽셀 십자 별 */
@@ -117,6 +213,7 @@ body {
   content: "";
   position: absolute;
   background-color: #ffeaa7;
+  transition: background-color 0.8s ease;
 }
 
 .star::before {
@@ -167,6 +264,9 @@ body {
   z-index: 4;
   pointer-events: none;
   animation: floatUp 4s ease-in-out infinite;
+  transition:
+    background-color 0.8s ease,
+    box-shadow 0.8s ease;
 }
 
 .firefly-1 {
@@ -210,7 +310,31 @@ body {
   flex-direction: column;
   align-items: center;
   z-index: 2;
-  cursor: pointer;
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffb8d0' stroke='%23ffeaa7' stroke-width='1.5' stroke-linejoin='round' d='M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z'/%3E%3C/svg%3E")
+      14 14,
+    pointer;
+}
+
+/* 버섯 클릭 영역 (현재 테마에 맞는 label 1개만 활성화) */
+.mushroom-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  cursor: inherit;
+}
+
+#theme-1:checked ~ .mushroom-main .hit-1 {
+  display: block;
+}
+
+#theme-2:checked ~ .mushroom-main .hit-2 {
+  display: block;
+}
+
+#theme-3:checked ~ .mushroom-main .hit-3 {
+  display: block;
 }
 
 .mushroom-main .mushroom-cap {
@@ -237,7 +361,7 @@ body {
   border-radius: 4px 4px 0 0;
 }
 
-/* 작은 보조 버섯 (고정) */
+/* 작은 보조 버섯 */
 .mushroom-sub {
   position: absolute;
   bottom: 32%;
@@ -254,15 +378,17 @@ body {
   background: radial-gradient(circle at 50% 30%, #ffeaa7 0%, #ff9ebb 75%);
   border-radius: 30px 30px 6px 6px;
   box-shadow: 0 0 16px rgba(255, 184, 208, 0.45);
+  transition: box-shadow 0.8s ease;
 }
 
 .mushroom-sub .mushroom-stem {
   width: 14px;
   height: 22px;
   background-color: #ffe8b8;
+  transition: background-color 0.8s ease;
 }
 
-/* 언덕과 작은 토끼 (고정) */
+/* 언덕과 작은 토끼 */
 .hill {
   position: absolute;
   bottom: 32%;
@@ -272,6 +398,7 @@ body {
   background-color: #21184a;
   border-radius: 70px 70px 0 0;
   z-index: 2;
+  transition: background-color 0.8s ease;
 }
 
 .rabbit {
@@ -290,6 +417,7 @@ body {
   height: 15px;
   background-color: #fff6d6;
   border-radius: 4px;
+  transition: background-color 0.8s ease;
 }
 
 .rabbit .ear-left {
@@ -309,6 +437,7 @@ body {
   height: 12px;
   background-color: #fff6d6;
   border-radius: 50%;
+  transition: background-color 0.8s ease;
 }
 
 .rabbit .body {
@@ -319,30 +448,258 @@ body {
   height: 14px;
   background-color: #fff6d6;
   border-radius: 50% 50% 40% 40%;
+  transition: background-color 0.8s ease;
 }
 
-/* 호수 수면 */
+/* 호수 수면 & 빛 반사 (모든 테마에서 크기 고정) */
 .lake {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
   height: 32%;
+  z-index: 1;
+  overflow: hidden;
   background: linear-gradient(
     180deg,
-    rgba(28, 20, 72, 0.7) 0%,
+    rgba(28, 20, 72, 0.78) 0%,
     rgba(23, 16, 56, 0) 100%
   );
   border-top: 1px solid rgba(255, 234, 167, 0.35);
+  transition:
+    background 0.8s ease,
+    border-top-color 0.8s ease;
 }
 
-/* 큰 버섯에 커서를 올렸을 때만 머리(.mushroom-cap)가 반응 */
+/* 큰 버섯 반사광: 위치 정렬(left + margin-left)과 애니메이션(transform) 분리 */
+.lake-reflection {
+  position: absolute;
+  top: 6px;
+  left: 48%;
+  width: 170px;
+  height: 46px;
+  margin-left: -85px; /* width(170px)의 절반만큼 왼쪽으로 이동 */
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 184, 208, 0.45) 0%,
+    rgba(255, 234, 167, 0.22) 45%,
+    rgba(255, 184, 208, 0) 75%
+  );
+  pointer-events: none;
+  animation: reflectionPulse 3s ease-in-out infinite alternate;
+}
+
+.lake-reflection-sub {
+  position: absolute;
+  top: 4px;
+  left: calc(69% + 27px);
+  width: 72px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 184, 208, 0.32) 0%,
+    rgba(255, 234, 167, 0.14) 50%,
+    rgba(255, 184, 208, 0) 75%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* =========================================
+   2번 테마: 민트·하늘 오로라 모드
+   ========================================= */
+#theme-2:checked ~ .aura-aurora {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.1);
+}
+
+#theme-2:checked ~ .mushroom-main .mushroom-cap {
+  background: radial-gradient(
+    circle at 50% 25%,
+    #f4fff9 0%,
+    #8ef5d4 52%,
+    #5aa9ff 100%
+  );
+  animation: mushroomGlowAurora 3s ease-in-out infinite alternate;
+}
+
+#theme-2:checked ~ .mushroom-main .mushroom-stem {
+  background: linear-gradient(180deg, #edfff8 0%, #b8e3e8 100%);
+}
+
+#theme-2:checked ~ .mushroom-sub .mushroom-cap {
+  background: radial-gradient(circle at 50% 30%, #e8fff6 0%, #7de8d0 75%);
+  box-shadow: 0 0 22px rgba(130, 230, 230, 0.6);
+}
+
+#theme-2:checked ~ .mushroom-sub .mushroom-stem {
+  background-color: #d9f7f2;
+}
+
+#theme-2:checked ~ .moon {
+  box-shadow: inset -11px -4px 0 0 #d6f8ff;
+}
+
+#theme-2:checked ~ .star::before,
+#theme-2:checked ~ .star::after {
+  background-color: #d9fff4;
+}
+
+#theme-2:checked ~ .firefly {
+  background-color: #ecfff9;
+  box-shadow:
+    0 0 8px #8ef5d4,
+    0 0 14px #7cc8ff;
+}
+
+#theme-2:checked ~ .hill {
+  background-color: #122d44;
+}
+
+#theme-2:checked ~ .rabbit .ear,
+#theme-2:checked ~ .rabbit .head,
+#theme-2:checked ~ .rabbit .body {
+  background-color: #f0fbff;
+}
+
+#theme-2:checked ~ .lake {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 42, 62, 0.78) 0%,
+    rgba(12, 42, 62, 0) 100%
+  );
+  border-top-color: rgba(168, 255, 224, 0.45);
+}
+
+/* 빛 반사: 크기는 그대로 두고 색상만 변경 */
+#theme-2:checked ~ .lake .lake-reflection {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(168, 255, 224, 0.48) 0%,
+    rgba(120, 210, 255, 0.24) 45%,
+    rgba(120, 210, 255, 0) 75%
+  );
+}
+
+#theme-2:checked ~ .lake .lake-reflection-sub {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(168, 255, 224, 0.34) 0%,
+    rgba(120, 210, 255, 0.16) 50%,
+    rgba(120, 210, 255, 0) 75%
+  );
+}
+
+/* =========================================
+   3번 테마: 피치·노을빛 정원 모드
+   ========================================= */
+#theme-3:checked ~ .aura-sunset {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.1);
+}
+
+#theme-3:checked ~ .mushroom-main .mushroom-cap {
+  background: radial-gradient(
+    circle at 50% 25%,
+    #fff5d6 0%,
+    #ffc078 52%,
+    #ff7b7b 100%
+  );
+  animation: mushroomGlowSunset 3s ease-in-out infinite alternate;
+}
+
+#theme-3:checked ~ .mushroom-main .mushroom-stem {
+  background: linear-gradient(180deg, #fff6e0 0%, #f5c3a6 100%);
+}
+
+#theme-3:checked ~ .mushroom-sub .mushroom-cap {
+  background: radial-gradient(circle at 50% 30%, #fff0cc 0%, #ffa07a 75%);
+  box-shadow: 0 0 22px rgba(255, 170, 120, 0.58);
+}
+
+#theme-3:checked ~ .mushroom-sub .mushroom-stem {
+  background-color: #ffe9cc;
+}
+
+#theme-3:checked ~ .moon {
+  box-shadow: inset -11px -4px 0 0 #ffe6b3;
+}
+
+#theme-3:checked ~ .star::before,
+#theme-3:checked ~ .star::after {
+  background-color: #ffe4b5;
+}
+
+#theme-3:checked ~ .firefly {
+  background-color: #fff6de;
+  box-shadow:
+    0 0 8px #ffd28a,
+    0 0 14px #ff9680;
+}
+
+#theme-3:checked ~ .hill {
+  background-color: #381726;
+}
+
+#theme-3:checked ~ .rabbit .ear,
+#theme-3:checked ~ .rabbit .head,
+#theme-3:checked ~ .rabbit .body {
+  background-color: #fff3e0;
+}
+
+#theme-3:checked ~ .lake {
+  background: linear-gradient(
+    180deg,
+    rgba(58, 22, 34, 0.78) 0%,
+    rgba(58, 22, 34, 0) 100%
+  );
+  border-top-color: rgba(255, 214, 153, 0.42);
+}
+
+/* 빛 반사: 크기는 그대로 두고 색상만 변경 */
+#theme-3:checked ~ .lake .lake-reflection {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 210, 148, 0.48) 0%,
+    rgba(255, 138, 122, 0.24) 45%,
+    rgba(255, 138, 122, 0) 75%
+  );
+}
+
+#theme-3:checked ~ .lake .lake-reflection-sub {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 210, 148, 0.34) 0%,
+    rgba(255, 138, 122, 0.16) 50%,
+    rgba(255, 138, 122, 0) 75%
+  );
+}
+
+/* 큰 버섯 호버 효과 (1번 보라·핑크 / 2번 오로라 / 3번 피치·노을) */
 .mushroom-main:hover .mushroom-cap {
   animation: none;
   transform: scale(1.08);
   box-shadow:
     0 0 48px rgba(255, 234, 167, 0.95),
     0 0 75px rgba(255, 158, 187, 0.65);
+}
+
+#theme-2:checked ~ .mushroom-main:hover .mushroom-cap {
+  animation: none;
+  transform: scale(1.08);
+  box-shadow:
+    0 0 56px rgba(210, 255, 240, 0.98),
+    0 0 88px rgba(90, 169, 255, 0.72);
+}
+
+#theme-3:checked ~ .mushroom-main:hover .mushroom-cap {
+  animation: none;
+  transform: scale(1.08);
+  box-shadow:
+    0 0 56px rgba(255, 226, 168, 0.96),
+    0 0 88px rgba(255, 128, 118, 0.72);
 }
 
 /* =========================================
@@ -360,7 +717,7 @@ body {
   }
 }
 
-/* 버섯 빛 발광 호흡 */
+/* 버섯 빛 발광 호흡 (보라·핑크 모드) */
 @keyframes mushroomGlow {
   0% {
     box-shadow: 0 0 20px rgba(255, 184, 208, 0.45);
@@ -369,6 +726,34 @@ body {
     box-shadow:
       0 0 42px rgba(255, 234, 167, 0.85),
       0 0 60px rgba(255, 158, 187, 0.45);
+  }
+}
+
+/* 버섯 빛 발광 호흡 (오로라 모드) */
+@keyframes mushroomGlowAurora {
+  0% {
+    box-shadow:
+      0 0 28px rgba(142, 245, 212, 0.6),
+      0 0 48px rgba(90, 169, 255, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 50px rgba(190, 255, 235, 0.95),
+      0 0 78px rgba(90, 169, 255, 0.6);
+  }
+}
+
+/* 버섯 빛 발광 호흡 (피치·노을 모드) */
+@keyframes mushroomGlowSunset {
+  0% {
+    box-shadow:
+      0 0 28px rgba(255, 192, 120, 0.58),
+      0 0 48px rgba(255, 123, 123, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 50px rgba(255, 228, 165, 0.92),
+      0 0 78px rgba(255, 132, 118, 0.58);
   }
 }
 
@@ -384,6 +769,18 @@ body {
   100% {
     opacity: 0;
     transform: translateY(-55px) translateX(8px) scale(1.1);
+  }
+}
+
+/* 호수 반사광 일렁임 */
+@keyframes reflectionPulse {
+  0% {
+    opacity: 0.65;
+    transform: scaleX(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1.08);
   }
 }
 
@@ -408,6 +805,9 @@ body {
   border: 1px solid #6b58b5;
   border-radius: 7px;
   padding: 22px 24px;
+  transition:
+    background-color 0.8s ease,
+    border-color 0.8s ease;
 }
 
 .info-tag {
@@ -417,6 +817,7 @@ body {
   letter-spacing: 0.08em;
   color: #c8b8ff;
   margin-bottom: 6px;
+  transition: color 0.8s ease;
 }
 
 .info-value {
@@ -430,6 +831,7 @@ body {
   font-size: 0.88rem;
   font-weight: 400;
   color: #d6ccff;
+  transition: color 0.8s ease;
 }
 
 /* 프로그램 영역 (해시태그 가로 나열 및 자동 줄바꿈) */
@@ -462,7 +864,10 @@ body {
   font-weight: 400;
   color: #e6e0ff;
   line-height: 1.4;
-  cursor: pointer;
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffb8d0' stroke='%23ffeaa7' stroke-width='1.5' stroke-linejoin='round' d='M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z'/%3E%3C/svg%3E")
+      14 14,
+    pointer;
   transition:
     transform 0.25s ease,
     background-color 0.25s ease,
@@ -488,6 +893,103 @@ body {
   gap: 8px;
   font-size: 0.8rem;
   color: #b8ace8;
+  transition:
+    border-top-color 0.8s ease,
+    color 0.8s ease;
+}
+
+/* 2번 오로라 모드: 타이틀 · 정보 카드 · 태그 · 푸터 색상 연동 */
+.poster:has(#theme-2:checked) .edition-label {
+  color: #b8f5e6;
+}
+
+.poster:has(#theme-2:checked) .title-line.accent-pink {
+  color: #a8f0e0;
+}
+
+.poster:has(#theme-2:checked) .title-line.accent-yellow {
+  color: #b8dcff;
+}
+
+.poster:has(#theme-2:checked) .title-line:hover {
+  color: #ffffff;
+}
+
+.poster:has(#theme-2:checked) .info-card {
+  background-color: #15314d;
+  border-color: #4b8ea8;
+}
+
+.poster:has(#theme-2:checked) .info-tag {
+  color: #9be0e8;
+}
+
+.poster:has(#theme-2:checked) .info-note {
+  color: #d0ecf5;
+}
+
+.poster:has(#theme-2:checked) .program-tag {
+  background-color: #122a42;
+  border-color: #4b8ea8;
+  color: #e4f7fc;
+}
+
+.poster:has(#theme-2:checked) .program-tag:hover {
+  background-color: #1d4666;
+  border-color: #8ef5d4;
+  color: #ffffff;
+}
+
+.poster:has(#theme-2:checked) .poster-footer {
+  border-top-color: #356e87;
+  color: #9fcad9;
+}
+
+/* 3번 피치·노을 모드: 타이틀 · 정보 카드 · 태그 · 푸터 색상 연동 */
+.poster:has(#theme-3:checked) .edition-label {
+  color: #ffd9a8;
+}
+
+.poster:has(#theme-3:checked) .title-line.accent-pink {
+  color: #ffc0a8;
+}
+
+.poster:has(#theme-3:checked) .title-line.accent-yellow {
+  color: #ffe6a8;
+}
+
+.poster:has(#theme-3:checked) .title-line:hover {
+  color: #ffffff;
+}
+
+.poster:has(#theme-3:checked) .info-card {
+  background-color: #3d1b2c;
+  border-color: #b86b73;
+}
+
+.poster:has(#theme-3:checked) .info-tag {
+  color: #ffbfa8;
+}
+
+.poster:has(#theme-3:checked) .info-note {
+  color: #fae0d8;
+}
+
+.poster:has(#theme-3:checked) .program-tag {
+  background-color: #361727;
+  border-color: #b86b73;
+  color: #fff0ea;
+}
+
+.poster:has(#theme-3:checked) .program-tag:hover {
+  background-color: #572638;
+  border-color: #ffd28a;
+  color: #ffffff;
+}
+
+.poster:has(#theme-3:checked) .poster-footer {
+  border-top-color: #8c4d57;
+  color: #ebc0be;
 }
 
 /* =========================================
@@ -526,6 +1028,12 @@ body {
     min-height: 270px;
   }
 
+  .mushroom-aura {
+    width: 240px;
+    height: 240px;
+    bottom: calc(32% - 47px);
+  }
+
   .mushroom-main .mushroom-cap {
     width: 110px;
     height: 58px;
@@ -534,6 +1042,12 @@ body {
   .mushroom-main .mushroom-stem {
     width: 28px;
     height: 44px;
+  }
+
+  .lake-reflection {
+    width: 140px;
+    height: 38px;
+    margin-left: -70px; /* 모바일 width(140px)의 절반만큼 왼쪽으로 이동 */
   }
 
   .info-card {

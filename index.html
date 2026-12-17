@@ -30,6 +30,21 @@
 
       <!-- 2. 순수 CSS 몽환적 일러스트 영역 -->
       <section class="artwork-stage" aria-label="수선못 빛 정원 일러스트">
+        <!-- 보이지 않는 라디오 버튼 스위치 3개 (조명 3가지 색 순환) -->
+        <input
+          type="radio"
+          name="theme"
+          id="theme-1"
+          class="theme-radio"
+          checked
+        />
+        <input type="radio" name="theme" id="theme-2" class="theme-radio" />
+        <input type="radio" name="theme" id="theme-3" class="theme-radio" />
+
+        <!-- 큰 버섯 뒤에서 켜지는 빛의 후광 (오로라용 / 노을빛용) -->
+        <div class="mushroom-aura aura-aurora" aria-hidden="true"></div>
+        <div class="mushroom-aura aura-sunset" aria-hidden="true"></div>
+
         <div class="moon"></div>
 
         <!-- 반짝이는 십자 별 -->
@@ -45,10 +60,25 @@
         <span class="firefly firefly-4"></span>
         <span class="firefly firefly-5"></span>
 
-        <!-- 빛나는 버섯 -->
-        <div class="mushroom-main">
-          <div class="mushroom-cap"></div>
-          <div class="mushroom-stem"></div>
+        <!-- 빛나는 큰 버섯 (현재 테마에 맞는 label만 활성화되어 다음 색으로 전환) -->
+        <div class="mushroom-main" title="버섯을 눌러 조명 색 바꾸기">
+          <span class="mushroom-cap"></span>
+          <span class="mushroom-stem"></span>
+          <label
+            for="theme-2"
+            class="mushroom-hit hit-1"
+            aria-label="민트·하늘 오로라 모드로 전환"
+          ></label>
+          <label
+            for="theme-3"
+            class="mushroom-hit hit-2"
+            aria-label="피치·노을빛 모드로 전환"
+          ></label>
+          <label
+            for="theme-1"
+            class="mushroom-hit hit-3"
+            aria-label="보라·핑크 모드로 돌아가기"
+          ></label>
         </div>
 
         <div class="mushroom-sub">
@@ -65,8 +95,11 @@
           <span class="body"></span>
         </div>
 
-        <!-- 호수 수면 (물결 선 3개 제거됨) -->
-        <div class="lake"></div>
+        <!-- 호수 수면 & 빛 반사 (눌러도 크기 고정, 색상만 변경) -->
+        <div class="lake">
+          <span class="lake-reflection" aria-hidden="true"></span>
+          <span class="lake-reflection-sub" aria-hidden="true"></span>
+        </div>
       </section>
 
       <!-- 3. 필수 정보 및 프로그램 영역 -->
